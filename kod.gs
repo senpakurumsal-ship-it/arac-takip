@@ -26,7 +26,7 @@ var FORM_URL = 'https://senpakurumsal-ship-it.github.io/arac-takip/form.html';
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbzJCYFTYDLr4t06ZewVj5j0dbim4LShcd7zMPVorboEPxq9XUeQboeFvgc71tC8Pu32/exec';
 
 // Sayfa/sütun yapısı değişince artır: sheetKur() bir kez daha çalışır
-var SEMA_SURUM = '25';
+var SEMA_SURUM = '26';
 var OTURUM_SURE_MS = 12 * 60 * 60 * 1000;  // 12 saat
 var GIRIS_HATA_SINIRI = 15;                // 15 dakikada en fazla bu kadar yanlış şifre
 var SIFRE_EN_AZ = 8;
@@ -184,7 +184,7 @@ function sheetKur() {
   }
   sutunGarantile(ss.getSheetByName('Araclar'), ['grup','takip','lastik','satis']);
   sutunGarantile(ss.getSheetByName('Kullanicilar'), ['telegramId']);
-  sutunGarantile(ss.getSheetByName('Islemler'), ['litre','lastikler','litreFiyat']);
+  sutunGarantile(ss.getSheetByName('Islemler'), ['litre','lastikler','litreFiyat','pasif']);
   if (!ss.getSheetByName('Formlar')) {
     var sf = ss.insertSheet('Formlar');
     sf.appendRow(['id','baslik','aciklama','sorular','olusturuldu']);

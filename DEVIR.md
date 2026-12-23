@@ -63,7 +63,7 @@ clasp deploy -i AKfycbzJCYFTYDLr4t06ZewVj5j0dbim4LShcd7zMPVorboEPxq9XUeQboeFvgc7
 >
 > Apps Script'te birden çok etkin dağıtım var ve hepsi herkese açık. Yayında **hepsini** yeni sürüme geçir, yoksa eski kod o adreslerde çalışmaya devam eder.
 > **Mutlaka `-i <deploymentId>` ile MEVCUT deployment'ı güncelle** ki `/exec` adresi sabit kalsın.
-> `.clasp.json` içindeki `scriptId` ile clasp script'e bağlıdır. Şu an canlı sürüm: **@25**.
+> `.clasp.json` içindeki `scriptId` ile clasp script'e bağlıdır. Şu an canlı sürüm: **@26**.
 
 ---
 
@@ -134,8 +134,9 @@ Apps Script editöründe **Project Settings → Script Properties** altında sak
 
 - Sigorta/kasko prim tutarları (maliyet) çoğu kayıtta boş — belgelerde prim yok, sadece muayene ücretleri var.
 - Bir araçta eski poliçe etiketleri (manuel temizlenebilir, kritik değil).
-- Detaylar repo geçmişinde ve commit mesajlarında.
+- Eski repo geçmişi 2026-12-23'te temizlendi; yedeği hesap sahibinin bilgisayarında.
+- `Islemler.pasif`: personel bildiriminin pasife alındığı tarih. Dolu olanlar Hatırlatmalar'da "Pasif bildirimler" altında durur, kayıt silinmez.
 
 ---
 
-*Son güncelleme: 2026-12-23. Canlı backend sürümü @25.*
+*Son güncelleme: 2026-12-23. Canlı backend sürümü @26.*
