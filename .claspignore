@@ -1,0 +1,4 @@
+# Sadece kod.gs ve appsscript.json Apps Script'e gitsin
+**/**
+!appsscript.json
+!kod.gs

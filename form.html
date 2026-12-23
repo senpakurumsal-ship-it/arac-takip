@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#4F6EF7">
+<title>Gün Sonu Raporu — Şenpa</title>
+<style>
+  :root{
+    --bg:#0f1117; --card:#161922; --bg3:#1d212c; --border:#262b38;
+    --text:#e7e9ee; --muted:#8b93a7; --accent:#4F6EF7; --success:#22c55e; --danger:#ef4444; --warn:#f59e0b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:1rem}
+  .wrap{width:100%;max-width:440px}
+  .head{display:flex;align-items:center;gap:10px;margin:0.5rem 0 1.25rem}
+  .head .logo{font-size:30px}
+  .head h1{font-size:18px;margin:0;font-weight:800;letter-spacing:0.5px}
+  .head .sub{font-size:12px;color:var(--muted)}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.1rem;margin-bottom:1rem}
+  label{display:block;font-size:13px;font-weight:600;margin-bottom:7px}
+  select,input,textarea{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:9px;color:var(--text);padding:11px 12px;font-size:15px;font-family:inherit;outline:none}
+  select:focus,input:focus,textarea:focus{border-color:var(--accent)}
+  textarea{min-height:90px;resize:vertical}
+  .field{margin-bottom:1rem}
+  .field:last-child{margin-bottom:0}
+  .secim{display:flex;gap:10px}
+  .secim button{flex:1;padding:13px;border-radius:10px;border:1px solid var(--border);background:var(--bg3);color:var(--text);font-size:15px;font-weight:700;cursor:pointer}
+  .secim button.sec-evet.on{background:var(--success);border-color:var(--success);color:#fff}
+  .secim button.sec-hayir.on{background:var(--danger);border-color:var(--danger);color:#fff}
+  .gonder{width:100%;padding:15px;border:none;border-radius:11px;background:var(--accent);color:#fff;font-size:16px;font-weight:800;cursor:pointer;margin-top:0.5rem}
+  .gonder:disabled{opacity:0.5;cursor:default}
+  .sonuc{text-align:center;padding:2rem 1rem}
+  .sonuc .ico{font-size:54px;margin-bottom:0.5rem}
+  .sonuc .baslik{font-size:18px;font-weight:800;margin-bottom:6px}
+  .sonuc .alt{font-size:13px;color:var(--muted)}
+  .hidden{display:none}
+  .not{font-size:11px;color:var(--muted);margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <span class="logo">🚗</span>
+    <div>
+      <h1>GÜN SONU RAPORU</h1>
+      <div class="sub" id="selam">Şenpa Panel</div>
+    </div>
+  </div>
+
+  <div id="form-alan">
+    <div class="card">
+      <div class="field">
+        <label>Bugün araç kullandınız mı?</label>
+        <div class="secim">
+          <button type="button" class="sec-evet" onclick="kullandiSec(true)">Evet 🚗</button>
+          <button type="button" class="sec-hayir" onclick="kullandiSec(false)">Hayır</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="detay-kart" class="card hidden">
+      <div class="field">
+        <label>Hangi araç?</label>
+        <select id="arac"><option value="">— Yükleniyor —</option></select>
+      </div>
+      <div class="field">
+        <label>Aracı bugün kullanan</label>
+        <select id="kullanan"><option value="">— Yükleniyor —</option></select>
+        <div class="not">Sen kullandıysan kendin seçili kalsın; başkası kullandıysa onu seç.</div>
+      </div>
+      <div class="field">
+        <label>Güncel KM</label>
+        <input id="km" type="number" inputmode="numeric" placeholder="Örn: 142000">
+      </div>
+      <div class="field">
+        <label>Arıza / durum var mı?</label>
+        <div class="secim">
+          <button type="button" class="sec-evet ariza-yok" onclick="arizaSec(false)">Sorun Yok ✅</button>
+          <button type="button" class="sec-hayir ariza-var" onclick="arizaSec(true)">Arıza Var ⚠️</button>
+        </div>
+      </div>
+      <div class="field hidden" id="ariza-detay-alan">
+        <label>Arızayı kısaca yazın</label>
+        <textarea id="ariza-detay" placeholder="Örn: Ön fren sesi var, sağ sinyal yanmıyor..."></textarea>
+      </div>
+    </div>
+
+    <button class="gonder" id="gonder-btn" onclick="gonder()">Gönder</button>
+    <div class="not" id="hata" style="color:var(--danger)"></div>
+  </div>
+
+  <div id="sonuc-alan" class="hidden">
+    <div class="card sonuc">
+      <div class="ico" id="sonuc-ico">✅</div>
+      <div class="baslik" id="sonuc-baslik">Teşekkürler!</div>
+      <div class="alt" id="sonuc-alt">Kaydınız alındı. İyi günler 👋</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbzJCYFTYDLr4t06ZewVj5j0dbim4LShcd7zMPVorboEPxq9XUeQboeFvgc71tC8Pu32/exec';
+const params = new URLSearchParams(location.search);
+const kisi = { u: params.get('u') || '', k: params.get('k') || '' };  // kişiye özel imzalı link
+const formId = params.get('form') || '';
+let kullandi = null, arizaVar = false;
+
+// ─── ÖZEL FORM MODU ─────────────────────────────────────────────────────────
+if (formId) {
+  document.querySelector('.head h1').textContent = 'FORM';
+  document.getElementById('form-alan').innerHTML = '<div style="color:var(--muted);font-size:13px;text-align:center;padding:2rem">Form yükleniyor...</div>';
+  loadCustomForm();
+}
+
+async function loadCustomForm() {
+  try {
+    const res = await fetch(API_URL + '?action=getForm&id=' + encodeURIComponent(formId));
+    const data = await res.json();
+    const form = data.form;
+    if (!form) { document.getElementById('form-alan').innerHTML = '<div style="color:var(--danger);text-align:center;padding:2rem">Form bulunamadı.</div>'; return; }
+    document.querySelector('.head h1').textContent = (form.baslik||'Form').toUpperCase();
+    document.getElementById('selam').textContent = form.aciklama || 'Lütfen formu doldurun';
+    const sorular = Array.isArray(form.sorular) ? form.sorular : (typeof form.sorular === 'string' ? JSON.parse(form.sorular) : []);
+    document.getElementById('form-alan').innerHTML = sorular.map(s => renderSoruHTML(s)).join('') +
+      `<button class="gonder" id="gonder-btn" onclick="customFormGonder('${form.id}','${(form.baslik||'').replace(/'/g,'')}')">Gönder</button>
+       <div class="not" id="hata" style="color:var(--danger)"></div>`;
+  } catch(e) {
+    document.getElementById('form-alan').innerHTML = '<div style="color:var(--danger);text-align:center;padding:2rem">Form yüklenemedi.</div>';
+  }
+}
+
+function renderSoruHTML(s) {
+  const zorunlu = s.zorunlu ? ' <span style="color:var(--danger)">*</span>' : '';
+  let inp = '';
+  if (s.tip === 'metin') inp = `<input id="s_${s.id}" placeholder="Cevabınız...">`;
+  else if (s.tip === 'uzun_metin') inp = `<textarea id="s_${s.id}" rows="3" placeholder="Cevabınız..."></textarea>`;
+  else if (s.tip === 'sayi') inp = `<input id="s_${s.id}" type="number" inputmode="numeric" placeholder="0">`;
+  else if (s.tip === 'tarih') inp = `<input id="s_${s.id}" type="date">`;
+  else if (s.tip === 'evet_hayir') inp = `<div class="secim">
+    <button type="button" class="sec-evet" onclick="eyBtnSec('s_${s.id}',true,this)">Evet ✅</button>
+    <button type="button" class="sec-hayir" onclick="eyBtnSec('s_${s.id}',false,this)">Hayır ❌</button>
+    <input type="hidden" id="s_${s.id}" value="">
+  </div>`;
+  else if (s.tip === 'secim') {
+    const opts = Array.isArray(s.secenekler) ? s.secenekler : [];
+    inp = `<select id="s_${s.id}"><option value="">— Seçin —</option>${opts.map(o=>`<option value="${o}">${o}</option>`).join('')}</select>`;
+  }
+  return `<div class="card"><div class="field"><label>${s.soru}${zorunlu}</label>${inp}</div></div>`;
+}
+
+function eyBtnSec(id, val, btn) {
+  document.getElementById(id).value = val ? 'Evet' : 'Hayır';
+  const wrap = btn.closest('.secim');
+  wrap.querySelectorAll('button').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+}
+
+async function customFormGonder(fId, baslik) {
+  const hata = document.getElementById('hata');
+  hata.textContent = '';
+  const res = await fetch(API_URL + '?action=getForm&id=' + encodeURIComponent(fId));
+  const data = await res.json();
+  const sorular = Array.isArray(data.form?.sorular) ? data.form.sorular : JSON.parse(data.form?.sorular||'[]');
+  const cevaplar = {};
+  for (const s of sorular) {
+    const el = document.getElementById('s_' + s.id);
+    const val = el ? el.value.trim() : '';
+    if (s.zorunlu && !val) { hata.textContent = `"${s.soru}" zorunlu!`; return; }
+    cevaplar[s.id] = val;
+  }
+  const btn = document.getElementById('gonder-btn');
+  btn.disabled = true; btn.textContent = 'Gönderiliyor...';
+  try {
+    const r = await fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify({ action:'saveFormCevap', ...kisi, formId: fId, cevaplar }) });
+    const j = await r.json();
+    if (j.ok) { sonucGoster('✅', 'Teşekkürler!', 'Cevaplarınız kaydedildi.'); }
+    else { btn.disabled = false; btn.textContent = 'Gönder'; hata.textContent = 'Gönderilemedi: ' + (j.error||''); }
+  } catch(e) { btn.disabled = false; btn.textContent = 'Gönder'; hata.textContent = 'Bağlantı hatası.'; }
+}
+// ─────────────────────────────────────────────────────────────────────────────
+
+async function formVerisiYukle(){
+  const aracSel = document.getElementById('arac'), kulSel = document.getElementById('kullanan');
+  try{
+    const res = await fetch(API_URL + '?action=formVeri&u=' + encodeURIComponent(kisi.u) + '&k=' + encodeURIComponent(kisi.k));
+    const data = await res.json();
+    if (data.error === 'link_gecersiz') { linkGecersiz(); return; }
+    if (data.error) throw new Error(data.error);
+    aracSel.innerHTML = '<option value="">— Araç seçin —</option>' +
+      (data.araclar||[]).map(a => `<option value="${a.id}">${a.plaka} — ${a.model||''}</option>`).join('');
+    kulSel.innerHTML = '<option value="">— Seçiniz —</option>' +
+      (data.kullanicilar||[]).map(k => `<option value="${k.id}"${k.ben ? ' selected' : ''}>${k.ad}</option>`).join('');
+  }catch(e){
+    aracSel.innerHTML = '<option value="">Araçlar yüklenemedi</option>';
+    kulSel.innerHTML = '<option value="">Liste yüklenemedi</option>';
+    document.getElementById('hata').textContent = 'Bağlantı kurulamadı. Sayfayı yenileyip tekrar deneyin.';
+  }
+}
+function linkGecersiz(){
+  sonucGoster('🔗', 'Bu link artık geçerli değil', "Telegram'da botun gönderdiği en son mesajdaki linki açın. Yine açılmazsa yöneticinize haber verin.");
+}
+if (!formId) formVerisiYukle();
+
+function kullandiSec(v){
+  kullandi = v;
+  document.querySelector('.sec-evet').classList.toggle('on', v===true);
+  document.querySelector('.sec-hayir').classList.toggle('on', v===false);
+  document.getElementById('detay-kart').classList.toggle('hidden', !v);
+}
+function arizaSec(v){
+  arizaVar = v;
+  document.querySelector('.ariza-yok').classList.toggle('on', v===false);
+  document.querySelector('.ariza-var').classList.toggle('on', v===true);
+  document.getElementById('ariza-detay-alan').classList.toggle('hidden', !v);
+}
+
+async function gonder(){
+  const hata = document.getElementById('hata');
+  hata.textContent = '';
+  if(kullandi === null){ hata.textContent = 'Lütfen "Evet" veya "Hayır" seçin.'; return; }
+
+  if(kullandi === false){
+    sonucGoster('👋', 'Tamam, iyi günler!', 'Bugün için kaydedilecek bir şey yok.');
+    gonderApi({ kullandi:false });
+    return;
+  }
+  const aracId = document.getElementById('arac').value;
+  const km = document.getElementById('km').value.trim();
+  if(!aracId){ hata.textContent = 'Lütfen araç seçin.'; return; }
+  const arizaDetay = document.getElementById('ariza-detay').value.trim();
+  if(arizaVar && !arizaDetay){ hata.textContent = 'Lütfen arıza detayını yazın.'; return; }
+
+  const kullananId = document.getElementById('kullanan').value;
+
+  const btn = document.getElementById('gonder-btn');
+  btn.disabled = true; btn.textContent = 'Gönderiliyor...';
+  const r = await gonderApi({ kullandi:true, aracId, km, arizaVar, arizaDetay, kullananId });
+  if(r && r.error === 'link_gecersiz'){ linkGecersiz(); return; }
+  if(r && r.ok){
+    sonucGoster(arizaVar?'⚠️':'✅', 'Teşekkürler, kaydedildi!', arizaVar ? 'Arıza bildiriminiz yöneticiye iletildi.' : 'Güncel km kaydedildi. İyi günler 👋');
+  }else{
+    btn.disabled = false; btn.textContent = 'Gönder';
+    hata.textContent = 'Gönderilemedi, tekrar deneyin. ' + ((r&&r.error)||'');
+  }
+}
+
+async function gonderApi(payload){
+  try{
+    const res = await fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify({ action:'gunSonuKaydet', ...kisi, ...payload }) });
+    return await res.json();
+  }catch(e){ return { error: e.toString() }; }
+}
+
+function sonucGoster(ico, baslik, alt){
+  document.getElementById('form-alan').classList.add('hidden');
+  document.getElementById('sonuc-ico').textContent = ico;
+  document.getElementById('sonuc-baslik').textContent = baslik;
+  document.getElementById('sonuc-alt').textContent = alt;
+  document.getElementById('sonuc-alan').classList.remove('hidden');
+}
+</script>
+</body>
+</html>
