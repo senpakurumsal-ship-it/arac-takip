@@ -139,8 +139,8 @@
   details.hat-bolum { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.7rem 0.9rem; margin-bottom: 0.75rem; }
   details.hat-bolum > summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted); }
   details.hat-bolum[open] > summary { margin-bottom: 0.75rem; }
-  .hat-gizli { font-size: 12px; color: var(--muted); margin-top: 0.6rem; }
-  .hat-gizli button { background: none; border: none; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; padding: 0 4px; }
+  .hat-gizli { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 13px; font-weight: 600; color: var(--warn); background: var(--warn-bg); border: 1px solid rgba(245,158,11,0.3); border-radius: var(--radius-sm); padding: 0.7rem 0.9rem; margin-bottom: 1.25rem; }
+  .hat-gizli:empty { display: none; }
   .kolon-bos { font-size: 12px; color: var(--muted); text-align: center; padding: 1.25rem 0; }
   .mesaj-duzen { display: grid; grid-template-columns: 320px 1fr; gap: 1.25rem; align-items: start; }
   .mesaj-sol, .mesaj-sag { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1rem; }
@@ -556,10 +556,10 @@
         <button class="filtre-chip" data-kat="personel" onclick="setHatFiltre('personel')">⚠️ Personel Bildirimleri</button>
       </div>
       <div id="hatirlat-genel"></div>
+      <div class="hat-gizli" id="hat-gizli"></div>
       <section class="hat-bolum" id="hat-acil">
         <div class="hat-baslik">🚨 Acil <span class="hat-sayi"></span></div>
         <div class="hat-izgara"></div>
-        <div class="hat-gizli" id="hat-gizli"></div>
       </section>
       <section class="hat-bolum" id="hat-personel">
         <div class="hat-baslik">⚠️ Personel Bildirimleri <span class="hat-sayi"></span></div>
@@ -1323,7 +1323,7 @@
       <p style="margin-bottom:1rem">Tüm fotoğraflar Google Drive'a yüklenir. Drive'da <strong>Şenpa Panel</strong> ana klasörü altında işlem tipine göre alt klasörlere ayrılır: <em>Araç Profil</em>, <em>Görseller</em>, <em>Fatura-Makbuz</em>, <em>AI</em>. Her fotoğrafın köşesindeki ✕ ile silersin (silinen fotoğraf önce Çöp Kutusu'na gider). Ana fotoğrafa tıklayınca büyük açılır; sağ alttaki 📷 ile değiştirebilirsin.</p>
 
       <div style="font-weight:700;color:var(--accent);margin-bottom:6px">🔔 Hatırlatmalar</div>
-      <p style="margin-bottom:1rem">Hatırlatmalar önem sırasına göre bölümlere ayrılır, aynı aracınkiler <strong>tek kartta</strong> toplanır. <strong>🚨 Acil</strong>: süresi geçmiş ya da 15 gün ve daha az kalmış olanlar. <strong>⚠️ Personel Bildirimleri</strong>: formdan veya Telegram'dan gelen arıza bildirimleri. <strong>🔔 Yaklaşan</strong>: 16-60 gün kalanlar. <strong>📋 Eksik kayıtlar</strong> kapalı durur, üstüne basınca açılır: hiç girilmemiş belgeler ve 30 günden uzun süredir bakım girişi olmayan araçlar. Üstteki düğmelerle (Muayene & Egzoz, Sigorta & Kasko, Bakım / Onarım, Personel Bildirimleri) süzebilirsin; birden çok düğme birlikte seçilebilir.<br><br>Bir personel bildirimiyle işin bittiyse <strong>Pasife al</strong> düğmesine bas: listeden ve araç kartındaki ⚠️ işaretinden kalkar, kaydı silinmez. Sayfanın altındaki <strong>📁 Pasif bildirimler</strong> bölümünden <strong>↩️ Geri al</strong> ile geri getirebilirsin. <strong>Süresi Geçenleri Gizle</strong> yalnız o cihazda gizler, "Göster" ile geri açılır. Menüdeki kırmızı sayı, Acil ile açık personel bildirimlerinin toplamıdır (Ocak ve Temmuz'da MTV de eklenir). Takip işareti kaldırılan başlıklar ve satılan araçlar görünmez.</p>
+      <p style="margin-bottom:1rem">Hatırlatmalar önem sırasına göre bölümlere ayrılır, aynı aracınkiler <strong>tek kartta</strong> toplanır. <strong>🚨 Acil</strong>: süresi geçmiş ya da 15 gün ve daha az kalmış olanlar. <strong>⚠️ Personel Bildirimleri</strong>: formdan veya Telegram'dan gelen arıza bildirimleri. <strong>🔔 Yaklaşan</strong>: 16-60 gün kalanlar. <strong>📋 Eksik kayıtlar</strong> kapalı durur, üstüne basınca açılır: hiç girilmemiş belgeler ve 30 günden uzun süredir bakım girişi olmayan araçlar. Üstteki düğmelerle (Muayene & Egzoz, Sigorta & Kasko, Bakım / Onarım, Personel Bildirimleri) süzebilirsin; birden çok düğme birlikte seçilebilir.<br><br>Bir personel bildirimiyle işin bittiyse <strong>Pasife al</strong> düğmesine bas: listeden ve araç kartındaki ⚠️ işaretinden kalkar, kaydı silinmez. Sayfanın altındaki <strong>📁 Pasif bildirimler</strong> bölümünden <strong>↩️ Geri al</strong> ile geri getirebilirsin. <strong>Süresi Geçenleri Gizle</strong> yalnız o cihazda gizler, kayıtları silmez; kaç kaydın gizli olduğu sayfanın üstünde sarı uyarıyla yazar, <strong>Göster</strong> ile geri açılır. Menüdeki kırmızı sayı, Acil ile açık personel bildirimlerinin toplamıdır (Ocak ve Temmuz'da MTV de eklenir). Takip işareti kaldırılan başlıklar ve satılan araçlar görünmez.</p>
 
       <div style="font-weight:700;color:var(--accent);margin-bottom:6px">🟢 Durum Göstergeleri</div>
       <p style="margin-bottom:1rem">Sağ üst köşede <strong>MTV</strong> ve <strong>Lastik Değişim</strong> göstergeleri bulunur. Yeşil = normal, kırmızı yanıp sönen = dikkat gerekiyor. MTV Ocak/Temmuz'da, Lastik Değişim mevsime uygunsuz lastik takılıysa kırmızı yanar.</p>
@@ -3408,7 +3408,10 @@ function renderHatirlatmalar() {
     doldur(id, secili.length, hatKartlariHTML(secili), bosMesaj);
   };
   const tarihliVar = !hatFiltre.size || [...hatFiltre].some(k => k !== 'personel');
-  kartlar('hat-acil', oge.acil, tarihliVar ? '✅ Acil bir şey yok' : '');
+  const gizli = oge.gizli.filter(o => gorunur(o.kat)).length;
+  document.getElementById('hat-gizli').innerHTML = gizli ? `<span>⚠️ Süresi geçmiş ${gizli} kayıt bu cihazda gizli</span><button class="btn outline" onclick="gecmisiGoster()">Göster</button>` : '';
+  // Gizlenen süresi geçmiş kayıt varken "acil yok" demek yanıltır
+  kartlar('hat-acil', oge.acil, tarihliVar && !gizli ? '✅ Acil bir şey yok' : '');
   kartlar('hat-yaklasan', oge.yaklasan, '');
   kartlar('hat-eksik', oge.eksik, '');
   const bildirimler = pasif => gorunur('personel') ? getArizaBildirimleri(pasif) : [];
@@ -3416,8 +3419,6 @@ function renderHatirlatmalar() {
   doldur('hat-personel', aktifB.length, aktifB.map(personelBildirimHTML).join(''), hatFiltre.has('personel') ? '✅ Açık personel bildirimi yok' : '');
   doldur('hat-pasif', pasifB.length, pasifB.map(personelBildirimHTML).join(''), '');
 
-  const gizli = oge.gizli.filter(o => gorunur(o.kat)).length;
-  document.getElementById('hat-gizli').innerHTML = gizli ? `Süresi geçmiş ${gizli} kayıt gizli.<button onclick="gecmisiGoster()">Göster</button>` : '';
   document.getElementById('hat-gizle-btn').style.display = oge.acil.some(o => o.gun < 0) ? '' : 'none';
 
   // MTV: Ocak ve Temmuz'da genel bildirim
